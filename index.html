@@ -3,45 +3,152 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>WAZUH Health Check — Demonstração pública</title>
+<meta name="description" content="Snapshot público agregado do Wazuh Health Check, sem logs brutos ou identificadores pessoais.">
+<title>WAZUH Health Check — Painel público</title>
 <style>
-:root { color-scheme: dark; --bg:#0b1120; --panel:#151f32; --line:#26364d; --text:#e8eef7; --muted:#9eacc0; --green:#35c58a; --yellow:#f2bd4b; --blue:#55a6f6; }
+:root { color-scheme: dark; --bg:#0b1120; --panel:#151f32; --line:#26364d; --text:#e8eef7; --muted:#9eacc0; --accent:#55a6f6; --green:#35c58a; --yellow:#f2bd4b; --red:#f16b72; }
 * { box-sizing:border-box }
-body { margin:0; background:var(--bg); color:var(--text); font:15px/1.55 Arial,sans-serif }
-main { max-width:1000px; margin:auto; padding:28px 20px 56px }
-header,.card,.panel { background:var(--panel); border:1px solid var(--line); border-radius:14px; padding:20px }
-header { border-left:5px solid var(--blue) }
-h1 { margin:0 0 8px; font-size:26px }
-h2 { margin:28px 0 12px; font-size:19px }
-.muted { color:var(--muted); font-size:13px }
-.grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(180px,1fr)); gap:12px }
-.value { font-size:24px; font-weight:700; margin:8px 0 }
-table { width:100%; border-collapse:collapse }
-th,td { text-align:left; padding:10px; border-bottom:1px solid var(--line) }
-th { color:var(--muted) }
-.badge { color:var(--green); font-weight:700 }
-@media(max-width:600px) { main { padding:14px } h1 { font-size:22px } }
+body { margin:0;background:var(--bg);color:var(--text);font:15px/1.55 Arial,sans-serif }
+main { max-width:1120px;margin:auto;padding:24px 18px 56px }
+header,.card,.panel,.chart { background:var(--panel);border:1px solid var(--line);border-radius:14px;padding:18px }
+header { border-left:5px solid var(--accent) }
+h1 { margin:0 0 8px;font-size:26px } h2 { margin:30px 0 12px;font-size:20px } h3 { margin:0 0 8px;font-size:15px }
+.muted { color:var(--muted);font-size:13px }
+.grid { display:grid;grid-template-columns:repeat(auto-fit,minmax(185px,1fr));gap:12px;margin:14px 0 }
+.two { display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:12px }
+.value { font-size:25px;font-weight:700;margin:8px 0 }
+.status { display:inline-block;border-radius:20px;padding:4px 10px;font-weight:700;background:#26364d }
+.good { color:var(--green) } .warn { color:var(--yellow) } .bad { color:var(--red) } .neutral { color:var(--muted) }
+table { width:100%;border-collapse:collapse;font-size:13px } th,td { text-align:left;padding:9px;border-bottom:1px solid var(--line);vertical-align:top } th { color:var(--muted) }
+.table-wrap { overflow-x:auto;border:1px solid var(--line);border-radius:12px;background:var(--panel) }
+nav,.filters { display:flex;flex-wrap:wrap;gap:8px;margin:14px 0 }
+nav a,.filters button { color:var(--accent);background:transparent;text-decoration:none;border:1px solid var(--line);border-radius:18px;padding:6px 11px;cursor:pointer }
+.filters button[aria-pressed="true"] { background:#26364d;color:var(--text) }
+.filters input { min-width:min(100%,250px);padding:8px 11px;border:1px solid var(--line);border-radius:8px;background:var(--panel);color:var(--text) }
+.chart svg { width:100%;height:auto;margin-top:8px } .chart text { fill:var(--muted);font-size:11px }
+.notice { border-left:4px solid var(--yellow);padding:12px 14px;margin:12px 0;background:#242536;border-radius:7px }
+.data-block[hidden],.card[hidden] { display:none } footer { margin-top:30px;padding-top:14px;border-top:1px solid var(--line);color:var(--muted);font-size:12px }
+@media(max-width:600px) { main { padding:12px } h1 { font-size:22px } h2 { font-size:18px } }
 </style>
 </head>
 <body><main>
 <header>
-  <div class="muted">PORTFÓLIO • DEMONSTRAÇÃO COM DADOS SINTÉTICOS</div>
-  <h1>WAZUH — DAILY PLATFORM HEALTH REPORT</h1>
-  <p>Este exemplo usa valores fictícios. Não contém dados do ambiente operacional.</p>
-  <p>Estado consolidado: <span class="badge">Normal</span></p>
+<div class="muted">PORTFÓLIO • SNAPSHOT PÚBLICO COM DADOS AGREGADOS</div>
+<h1>WAZUH — DAILY PLATFORM HEALTH REPORT</h1>
+<p>Referência: 29/12/2026 • Métricas e logs operacionais: últimas 24 horas</p>
+<p>Estado consolidado: <span class="status warn">Atenção</span></p>
+<p>Métricas e contagens agregadas. Sem linhas de log, IPs, usuários, hostname ou caminhos internos.</p>
 </header>
-<h2>Resumo da plataforma</h2>
-<div class="grid">
-  <section class="card"><div class="muted">Amostras</div><div class="value">288</div><div class="muted">janela demonstrativa de 24 h</div></section>
-  <section class="card"><div class="muted">Memória RAM</div><div class="value">62%</div><div class="muted">Normal</div></section>
-  <section class="card"><div class="muted">Disco</div><div class="value">48%</div><div class="muted">Normal</div></section>
-  <section class="card"><div class="muted">Eventos de erro</div><div class="value">3</div><div class="muted">exemplos fictícios para demonstração</div></section>
+<nav aria-label="Navegação do painel">
+<a href="#summary">Resumo</a><a href="#services">Serviços</a><a href="#infra">Infraestrutura</a>
+<a href="#operations">Operação/API</a><a href="#security">Segurança</a><a href="#integrity">Integridade</a><a href="#coverage">Cobertura</a>
+</nav>
+<div class="filters" aria-label="Filtros">
+<button type="button" data-filter="all" aria-pressed="true">Tudo</button>
+<button type="button" data-filter="infra" aria-pressed="false">Infraestrutura</button>
+<button type="button" data-filter="operations" aria-pressed="false">Operação</button>
+<button type="button" data-filter="security" aria-pressed="false">Segurança</button>
+<button type="button" data-filter="integrity" aria-pressed="false">Integridade</button>
+<input id="panel-search" type="search" aria-label="Filtrar cartões" placeholder="Filtrar indicadores">
+<button type="button" id="clear-search">Limpar busca</button>
 </div>
-<h2>Serviços</h2>
-<div class="panel"><table><thead><tr><th>Componente</th><th>Estado de exemplo</th></tr></thead><tbody>
-<tr><td>Wazuh Manager</td><td>active</td></tr>
-<tr><td>Wazuh Indexer</td><td>active</td></tr>
-<tr><td>Wazuh Dashboard</td><td>active</td></tr>
-</tbody></table></div>
-<footer class="muted"><p>Projeto demonstrativo de monitoramento operacional e qualidade de dados.</p></footer>
-</main></body></html>
+
+<section class="data-block" data-category="infra" id="summary">
+<h2>Resumo e serviços</h2>
+<div class="grid">
+<article class="card" data-search="amostras métricas"><div class="muted">Amostras de métricas</div><div class="value">264</div><div class="muted">janela de 24 horas</div></article>
+<article class="card" data-search="ram memória atenção"><div class="muted">RAM indisponível</div><div class="value">85.5%</div><span class="status warn">limite aviso 80%</span></article>
+<article class="card" data-search="disco armazenamento"><div class="muted">Disco utilizado</div><div class="value">44.0%</div><span class="status good">limite aviso 80%</span></article>
+<article class="card" data-search="load cpu"><div class="muted">Load average (1 min)</div><div class="value">0.87</div><div class="muted">não é percentual de CPU</div></article>
+<article class="card" data-search="fila wazuh"><div class="muted">Fila Wazuh observada</div><div class="value">0.0 B</div><div class="muted">volume agregado, sem caminho</div></article>
+<article class="card" data-search="indexer armazenamento"><div class="muted">Dados do Indexer</div><div class="value">24.3 MB</div><div class="muted">tamanho agregado</div></article>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Componente</th><th>Último estado amostrado</th><th>Amostras ativas</th></tr></thead><tbody><tr><td>Wazuh Manager</td><td><span class='status good'>active</span></td><td>264</td></tr><tr><td>Wazuh Indexer</td><td><span class='status good'>active</span></td><td>264</td></tr><tr><td>Wazuh Dashboard</td><td><span class='status good'>active</span></td><td>264</td></tr></tbody></table></div>
+<p class="muted">Amostras ativas não garantem uptime; representam apenas os estados observados.</p>
+</section>
+
+<section class="data-block" data-category="infra" id="infra">
+<h2>Evolução dos recursos</h2>
+<div class="two">
+<article class="chart"><h3>RAM</h3><svg viewBox="0 0 680 190" role="img" aria-label="Série de RAM"><line x1="36" y1="145" x2="644" y2="145" class="axis"/><polyline points="36.0,118.5 38.3,114.8 40.6,103.4 42.9,111.0 45.2,118.5 47.6,103.4 49.9,114.8 52.2,114.8 54.5,145.0 56.8,118.5 59.1,103.4 61.4,118.5 63.7,126.1 66.1,111.0 68.4,122.3 70.7,103.4 73.0,118.5 75.3,107.2 77.6,118.5 79.9,126.1 82.2,133.7 84.5,99.6 86.9,107.2 89.2,114.8 91.5,99.6 93.8,129.9 96.1,122.3 98.4,111.0 100.7,122.3 103.0,126.1 105.4,118.5 107.7,103.4 110.0,118.5 112.3,118.5 114.6,122.3 116.9,133.7 119.2,118.5 121.5,118.5 123.8,122.3 126.2,107.2 128.5,107.2 130.8,107.2 133.1,103.4 135.4,107.2 137.7,88.3 140.0,92.1 142.3,88.3 144.7,92.1 147.0,114.8 149.3,99.6 151.6,88.3 153.9,103.4 156.2,99.6 158.5,88.3 160.8,84.5 163.1,84.5 165.5,103.4 167.8,95.8 170.1,95.8 172.4,107.2 174.7,92.1 177.0,92.1 179.3,118.5 181.6,99.6 184.0,103.4 186.3,107.2 188.6,103.4 190.9,92.1 193.2,95.8 195.5,95.8 197.8,95.8 200.1,88.3 202.4,88.3 204.8,92.1 207.1,95.8 209.4,92.1 211.7,88.3 214.0,92.1 216.3,92.1 218.6,92.1 220.9,84.5 223.3,92.1 225.6,88.3 227.9,84.5 230.2,76.9 232.5,69.4 234.8,103.4 237.1,76.9 239.4,54.3 241.7,54.3 244.1,61.8 246.4,42.9 248.7,39.1 251.0,54.3 253.3,69.4 255.6,46.7 257.9,69.4 260.2,42.9 262.6,50.5 264.9,58.0 267.2,54.3 269.5,61.8 271.8,42.9 274.1,42.9 276.4,61.8 278.7,58.0 281.0,58.0 283.4,58.0 285.7,61.8 288.0,46.7 290.3,69.4 292.6,46.7 294.9,50.5 297.2,50.5 299.5,69.4 301.9,58.0 304.2,54.3 306.5,65.6 308.8,54.3 311.1,46.7 313.4,54.3 315.7,61.8 318.0,50.5 320.3,46.7 322.7,73.2 325.0,46.7 327.3,69.4 329.6,88.3 331.9,76.9 334.2,84.5 336.5,65.6 338.8,65.6 341.2,65.6 343.5,58.0 345.8,73.2 348.1,61.8 350.4,61.8 352.7,92.1 355.0,73.2 357.3,73.2 359.7,73.2 362.0,69.4 364.3,61.8 366.6,65.6 368.9,65.6 371.2,61.8 373.5,58.0 375.8,58.0 378.1,61.8 380.5,58.0 382.8,65.6 385.1,61.8 387.4,54.3 389.7,54.3 392.0,54.3 394.3,58.0 396.6,73.2 399.0,76.9 401.3,50.5 403.6,69.4 405.9,61.8 408.2,88.3 410.5,76.9 412.8,58.0 415.1,73.2 417.4,84.5 419.8,58.0 422.1,73.2 424.4,61.8 426.7,76.9 429.0,103.4 431.3,73.2 433.6,80.7 435.9,61.8 438.3,88.3 440.6,76.9 442.9,76.9 445.2,61.8 447.5,61.8 449.8,58.0 452.1,50.5 454.4,95.8 456.7,73.2 459.1,54.3 461.4,58.0 463.7,61.8 466.0,54.3 468.3,84.5 470.6,80.7 472.9,65.6 475.2,54.3 477.6,73.2 479.9,69.4 482.2,73.2 484.5,61.8 486.8,76.9 489.1,54.3 491.4,76.9 493.7,73.2 496.0,76.9 498.4,58.0 500.7,61.8 503.0,80.7 505.3,58.0 507.6,54.3 509.9,88.3 512.2,69.4 514.5,65.6 516.9,80.7 519.2,61.8 521.5,88.3 523.8,65.6 526.1,58.0 528.4,84.5 530.7,65.6 533.0,80.7 535.3,73.2 537.7,69.4 540.0,65.6 542.3,50.5 544.6,24.0 546.9,46.7 549.2,31.6 551.5,50.5 553.8,80.7 556.2,80.7 558.5,54.3 560.8,61.8 563.1,69.4 565.4,73.2 567.7,69.4 570.0,69.4 572.3,65.6 574.6,84.5 577.0,58.0 579.3,69.4 581.6,88.3 583.9,88.3 586.2,88.3 588.5,73.2 590.8,92.1 593.1,69.4 595.5,107.2 597.8,92.1 600.1,80.7 602.4,73.2 604.7,76.9 607.0,76.9 609.3,88.3 611.6,61.8 613.9,69.4 616.3,92.1 618.6,76.9 620.9,80.7 623.2,88.3 625.5,84.5 627.8,84.5 630.1,95.8 632.4,99.6 634.8,88.3 637.1,88.3 639.4,80.7 641.7,95.8 644.0,114.8" fill="none" stroke="#f2bd4b" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="36" y="174">84.7%</text><text x="644" y="174" text-anchor="end">85.5%</text></svg><p class="muted">264 amostras; sem horários ou identificadores de host.</p></article>
+<article class="chart"><h3>Disco</h3><svg viewBox="0 0 680 190" role="img" aria-label="Série de disco"><line x1="36" y1="145" x2="644" y2="145" class="axis"/><polyline points="36.0,145.0 38.3,145.0 40.6,145.0 42.9,145.0 45.2,145.0 47.6,145.0 49.9,145.0 52.2,145.0 54.5,145.0 56.8,145.0 59.1,145.0 61.4,145.0 63.7,145.0 66.1,145.0 68.4,145.0 70.7,145.0 73.0,145.0 75.3,145.0 77.6,145.0 79.9,145.0 82.2,145.0 84.5,145.0 86.9,145.0 89.2,145.0 91.5,145.0 93.8,145.0 96.1,145.0 98.4,145.0 100.7,145.0 103.0,145.0 105.4,145.0 107.7,145.0 110.0,145.0 112.3,145.0 114.6,145.0 116.9,145.0 119.2,145.0 121.5,145.0 123.8,145.0 126.2,145.0 128.5,145.0 130.8,145.0 133.1,145.0 135.4,145.0 137.7,145.0 140.0,145.0 142.3,145.0 144.7,145.0 147.0,145.0 149.3,145.0 151.6,145.0 153.9,145.0 156.2,145.0 158.5,145.0 160.8,145.0 163.1,145.0 165.5,145.0 167.8,145.0 170.1,145.0 172.4,145.0 174.7,145.0 177.0,145.0 179.3,145.0 181.6,145.0 184.0,145.0 186.3,145.0 188.6,145.0 190.9,145.0 193.2,145.0 195.5,145.0 197.8,145.0 200.1,145.0 202.4,145.0 204.8,145.0 207.1,145.0 209.4,145.0 211.7,145.0 214.0,145.0 216.3,145.0 218.6,145.0 220.9,145.0 223.3,145.0 225.6,145.0 227.9,145.0 230.2,145.0 232.5,145.0 234.8,145.0 237.1,145.0 239.4,145.0 241.7,145.0 244.1,145.0 246.4,145.0 248.7,145.0 251.0,145.0 253.3,145.0 255.6,145.0 257.9,145.0 260.2,145.0 262.6,145.0 264.9,145.0 267.2,145.0 269.5,145.0 271.8,145.0 274.1,145.0 276.4,145.0 278.7,145.0 281.0,145.0 283.4,145.0 285.7,145.0 288.0,145.0 290.3,145.0 292.6,145.0 294.9,145.0 297.2,145.0 299.5,145.0 301.9,145.0 304.2,145.0 306.5,145.0 308.8,145.0 311.1,145.0 313.4,145.0 315.7,145.0 318.0,145.0 320.3,145.0 322.7,24.0 325.0,145.0 327.3,145.0 329.6,145.0 331.9,145.0 334.2,145.0 336.5,145.0 338.8,145.0 341.2,145.0 343.5,145.0 345.8,145.0 348.1,145.0 350.4,145.0 352.7,145.0 355.0,145.0 357.3,145.0 359.7,145.0 362.0,145.0 364.3,145.0 366.6,145.0 368.9,145.0 371.2,145.0 373.5,145.0 375.8,145.0 378.1,145.0 380.5,145.0 382.8,145.0 385.1,145.0 387.4,145.0 389.7,145.0 392.0,145.0 394.3,145.0 396.6,145.0 399.0,145.0 401.3,24.0 403.6,24.0 405.9,24.0 408.2,24.0 410.5,24.0 412.8,24.0 415.1,24.0 417.4,24.0 419.8,24.0 422.1,24.0 424.4,24.0 426.7,24.0 429.0,24.0 431.3,24.0 433.6,24.0 435.9,24.0 438.3,24.0 440.6,24.0 442.9,24.0 445.2,24.0 447.5,24.0 449.8,24.0 452.1,24.0 454.4,24.0 456.7,24.0 459.1,24.0 461.4,24.0 463.7,24.0 466.0,24.0 468.3,24.0 470.6,24.0 472.9,24.0 475.2,24.0 477.6,24.0 479.9,24.0 482.2,24.0 484.5,24.0 486.8,24.0 489.1,24.0 491.4,24.0 493.7,24.0 496.0,24.0 498.4,24.0 500.7,24.0 503.0,24.0 505.3,24.0 507.6,24.0 509.9,24.0 512.2,24.0 514.5,24.0 516.9,24.0 519.2,24.0 521.5,24.0 523.8,24.0 526.1,24.0 528.4,24.0 530.7,24.0 533.0,24.0 535.3,24.0 537.7,24.0 540.0,24.0 542.3,24.0 544.6,24.0 546.9,24.0 549.2,24.0 551.5,24.0 553.8,145.0 556.2,145.0 558.5,145.0 560.8,145.0 563.1,145.0 565.4,145.0 567.7,145.0 570.0,145.0 572.3,145.0 574.6,145.0 577.0,145.0 579.3,145.0 581.6,145.0 583.9,145.0 586.2,145.0 588.5,145.0 590.8,145.0 593.1,145.0 595.5,145.0 597.8,145.0 600.1,145.0 602.4,145.0 604.7,145.0 607.0,145.0 609.3,145.0 611.6,145.0 613.9,145.0 616.3,145.0 618.6,145.0 620.9,145.0 623.2,145.0 625.5,145.0 627.8,145.0 630.1,24.0 632.4,24.0 634.8,24.0 637.1,24.0 639.4,24.0 641.7,24.0 644.0,24.0" fill="none" stroke="#55a6f6" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="36" y="174">43.0%</text><text x="644" y="174" text-anchor="end">44.0%</text></svg><p class="muted">Limites: aviso 80%, crítico 90%.</p></article>
+<article class="chart"><h3>Load average</h3><svg viewBox="0 0 680 190" role="img" aria-label="Série de load average"><line x1="36" y1="145" x2="644" y2="145" class="axis"/><polyline points="36.0,102.8 38.3,92.5 40.6,109.4 42.9,105.6 45.2,111.2 47.6,92.5 49.9,106.5 52.2,112.2 54.5,134.7 56.8,72.8 59.1,71.8 61.4,142.2 63.7,113.1 66.1,125.3 68.4,120.6 70.7,116.9 73.0,127.2 75.3,117.8 77.6,101.9 79.9,112.2 82.2,75.6 84.5,83.1 86.9,107.5 89.2,77.5 91.5,102.8 93.8,115.0 96.1,87.8 98.4,115.0 100.7,46.5 103.0,122.5 105.4,109.4 107.7,141.2 110.0,106.5 112.3,119.7 114.6,48.4 116.9,100.9 119.2,86.8 121.5,84.0 123.8,133.7 126.2,118.7 128.5,63.4 130.8,95.3 133.1,134.7 135.4,92.5 137.7,100.9 140.0,112.2 142.3,125.3 144.7,101.9 147.0,110.3 149.3,103.7 151.6,119.7 153.9,106.5 156.2,117.8 158.5,75.6 160.8,105.6 163.1,111.2 165.5,79.3 167.8,75.6 170.1,110.3 172.4,97.2 174.7,91.5 177.0,102.8 179.3,112.2 181.6,108.4 184.0,113.1 186.3,86.8 188.6,98.1 190.9,82.2 193.2,98.1 195.5,110.3 197.8,126.2 200.1,107.5 202.4,120.6 204.8,79.3 207.1,111.2 209.4,109.4 211.7,109.4 214.0,115.9 216.3,76.5 218.6,67.1 220.9,111.2 223.3,80.3 225.6,108.4 227.9,88.7 230.2,91.5 232.5,97.2 234.8,86.8 237.1,109.4 239.4,88.7 241.7,125.3 244.1,99.0 246.4,93.4 248.7,98.1 251.0,115.9 253.3,130.0 255.6,125.3 257.9,89.7 260.2,101.9 262.6,93.4 264.9,113.1 267.2,109.4 269.5,127.2 271.8,78.4 274.1,87.8 276.4,111.2 278.7,105.6 281.0,79.3 283.4,108.4 285.7,88.7 288.0,90.6 290.3,50.3 292.6,94.3 294.9,104.7 297.2,105.6 299.5,107.5 301.9,102.8 304.2,45.6 306.5,77.5 308.8,128.1 311.1,96.2 313.4,100.9 315.7,82.2 318.0,107.5 320.3,82.2 322.7,85.0 325.0,51.2 327.3,113.1 329.6,95.3 331.9,67.1 334.2,78.4 336.5,113.1 338.8,111.2 341.2,98.1 343.5,113.1 345.8,140.3 348.1,87.8 350.4,103.7 352.7,109.4 355.0,69.0 357.3,134.7 359.7,108.4 362.0,99.0 364.3,95.3 366.6,83.1 368.9,116.9 371.2,98.1 373.5,97.2 375.8,139.4 378.1,107.5 380.5,104.7 382.8,88.7 385.1,100.9 387.4,111.2 389.7,101.9 392.0,95.3 394.3,102.8 396.6,88.7 399.0,77.5 401.3,115.0 403.6,95.3 405.9,107.5 408.2,67.1 410.5,99.0 412.8,116.9 415.1,105.6 417.4,96.2 419.8,61.5 422.1,87.8 424.4,91.5 426.7,120.6 429.0,107.5 431.3,145.0 433.6,113.1 435.9,107.5 438.3,46.5 440.6,123.4 442.9,122.5 445.2,95.3 447.5,91.5 449.8,108.4 452.1,102.8 454.4,92.5 456.7,99.0 459.1,77.5 461.4,127.2 463.7,120.6 466.0,91.5 468.3,109.4 470.6,115.9 472.9,100.9 475.2,107.5 477.6,117.8 479.9,131.9 482.2,98.1 484.5,61.5 486.8,89.7 489.1,104.7 491.4,75.6 493.7,94.3 496.0,103.7 498.4,95.3 500.7,89.7 503.0,95.3 505.3,98.1 507.6,69.0 509.9,102.8 512.2,127.2 514.5,118.7 516.9,36.2 519.2,97.2 521.5,91.5 523.8,87.8 526.1,103.7 528.4,84.0 530.7,114.0 533.0,100.0 535.3,99.0 537.7,90.6 540.0,114.0 542.3,96.2 544.6,88.7 546.9,116.9 549.2,118.7 551.5,108.4 553.8,95.3 556.2,117.8 558.5,98.1 560.8,89.7 563.1,125.3 565.4,125.3 567.7,107.5 570.0,115.0 572.3,110.3 574.6,72.8 577.0,100.0 579.3,100.0 581.6,76.5 583.9,100.0 586.2,88.7 588.5,129.1 590.8,100.0 593.1,121.6 595.5,116.9 597.8,133.7 600.1,110.3 602.4,112.2 604.7,107.5 607.0,113.1 609.3,110.3 611.6,83.1 613.9,82.2 616.3,97.2 618.6,84.0 620.9,104.7 623.2,109.4 625.5,113.1 627.8,114.0 630.1,24.0 632.4,90.6 634.8,105.6 637.1,107.5 639.4,105.6 641.7,88.7 644.0,78.4" fill="none" stroke="#35c58a" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"/><text x="36" y="174">0.2</text><text x="644" y="174" text-anchor="end">0.9</text></svg><p class="muted">Carga do sistema, não uso percentual de CPU.</p></article>
+</div>
+<div class="notice">A RAM está em atenção conforme o limite configurado. A fila Wazuh é exibida como volume, sem limite de alerta definido neste produto.</div>
+</section>
+
+<section class="data-block" data-category="operations" id="operations">
+<h2>Operação e API</h2>
+<div class="grid">
+<article class="card" data-search="ocorrências logs"><div class="muted">Ocorrências operacionais classificadas</div><div class="value">625</div><div class="muted">contagem do processamento atual</div></article>
+<article class="card" data-search="http 5xx API erro"><div class="muted">Respostas HTTP 5xx</div><div class="value">0</div><div class="muted">na janela analisada</div></article>
+</div>
+<div class="table-wrap"><table><thead><tr><th>Fonte</th><th>Registros</th><th>Erro</th><th>Aviso</th></tr></thead><tbody><tr><td>Manager / API</td><td>1245</td><td>0</td><td>0</td></tr><tr><td>Indexer</td><td>41234</td><td>0</td><td>532</td></tr><tr><td>Dashboard</td><td>93</td><td>0</td><td>93</td></tr></tbody></table></div>
+<h3>Respostas HTTP observadas</h3>
+<div class="table-wrap"><table><thead><tr><th>Resposta</th><th>Contagem</th></tr></thead><tbody><tr><td>HTTP 200</td><td>951</td></tr><tr><td>HTTP 401</td><td>202</td></tr></tbody></table></div>
+<p class="muted">HTTP 401 é resposta de autenticação recusada; isoladamente não indica indisponibilidade do Indexer.</p>
+</section>
+
+<section class="data-block" data-category="security" id="security">
+<h2>Segurança do host</h2>
+<p>Fontes coletadas: autenticação SSH, sudo e auditd. Contagens de linhas presentes nos arquivos disponíveis; podem cobrir períodos diferentes, não são eventos únicos e não comprovam ataque ou comprometimento.</p>
+<div class="grid">
+<article class="card" data-search="ssh autenticação aceitos"><div class="muted">Registros SSH disponíveis</div><div class="value">1795</div><div class="muted">aceitos: 654</div></article>
+<article class="card" data-search="ssh falha tentativa acesso"><div class="muted">Falhas de autenticação SSH</div><div class="value">7</div><div class="muted">falha não confirma atividade maliciosa</div></article>
+<article class="card" data-search="sudo privilégio"><div class="muted">Registros sudo disponíveis</div><div class="value">5309</div><div class="muted">registros, não usuários únicos</div></article>
+<article class="card" data-search="auditd auditoria"><div class="muted">Registros auditd disponíveis</div><div class="value">85127</div><div class="muted">um evento pode gerar várias linhas</div></article>
+</div>
+<div class="notice">O painel não publica IPs, usuários, hostname ou mensagens brutas. Falhas SSH podem ser erro de autenticação ou automação; confirmar ataque exige correlação e contexto.</div>
+</section>
+
+<section class="data-block" data-category="integrity" id="integrity">
+<h2>Integridade das evidências</h2>
+<div class="grid">
+<article class="card" data-search="manifestos sha256"><div class="muted">Manifestos verificados</div><div class="value">7</div></article>
+<article class="card" data-search="integridade válidos"><div class="muted">Válidos</div><div class="value">7</div></article>
+<article class="card" data-search="falhas integridade"><div class="muted">Falhas reportadas</div><div class="value">0</div></article>
+</div>
+<p class="muted">SHA-256 confirma correspondência com o manifesto disponível; não protege contra alteração simultânea do arquivo e do manifesto.</p>
+</section>
+
+<section class="data-block" data-category="security" id="coverage">
+<h2>Cobertura e limites</h2>
+<div class="two">
+<article class="panel"><h3>Monitorado</h3><p>Serviços Wazuh, recursos, logs operacionais/API, SSH, sudo, auditd, manifestos e qualidade/frescor de métricas.</p></article>
+<article class="panel"><h3>Não medido nesta VM</h3><p>Estado físico de chassis, discos, RAID, fontes e host VMware. Não há telemetria SMART/RAID do hipervisor.</p></article>
+<article class="panel"><h3>Limite de detecção</h3><p>Este produto monitora operação e eventos coletados do próprio servidor. Não é scanner de vulnerabilidades, captura de tráfego, auditoria de firewall nem prova de ausência de invasão.</p></article>
+<article class="panel"><h3>Qualidade dos dados</h3><p>Logs operacionais são filtrados pela janela. Contagens SSH, sudo e auditd usam os arquivos disponíveis e não garantem janela uniforme ou unicidade.</p></article>
+</div>
+</section>
+<footer>
+<p>Snapshot agregado de 29/12/2026; atualização ocorre na próxima geração do relatório. Não recebe telemetria em tempo real.</p>
+<p>O artefato público contém métricas e contagens, sem eventos brutos ou dados pessoais.</p>
+</footer>
+</main>
+<script>
+(() => {
+ const buttons=Array.from(document.querySelectorAll("[data-filter]"));
+ const blocks=Array.from(document.querySelectorAll(".data-block"));
+ const input=document.getElementById("panel-search");
+ const clear=document.getElementById("clear-search");
+ let selected="all";
+ function apply() {
+  const q=input.value.trim().toLowerCase();
+  for(const block of blocks) {
+   block.hidden=selected!=="all"&&block.dataset.category!==selected;
+   for(const card of block.querySelectorAll(".card")) {
+    card.hidden=Boolean(q)&&!(card.dataset.search||card.textContent).toLowerCase().includes(q);
+   }
+  }
+ }
+ for(const button of buttons) button.addEventListener("click",() => {
+  selected=button.dataset.filter;
+  for(const item of buttons) item.setAttribute("aria-pressed",item===button?"true":"false");
+  apply();
+ });
+ input.addEventListener("input",apply);
+ clear.addEventListener("click",() => { input.value="";apply();input.focus(); });
+})();
+</script>
+</body>
+</html>
